@@ -1,6 +1,9 @@
 name: Build Tactical Equipment
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tactical-equipment-source.zip]
 permissions:
   contents: read
 jobs:
@@ -13,17 +16,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Extract mod source
+        run: |
+          mkdir mod-source
+          unzip -q tactical-equipment-source.zip -d mod-source
+          test -f mod-source/build.gradle
       - name: Download and verify Gradle
         run: |
           curl --fail --location --silent --show-error https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o "$RUNNER_TEMP/gradle.zip"
           echo "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06  $RUNNER_TEMP/gradle.zip" | sha256sum --check
           unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
       - name: Compile mod
-        run: |
-          test -d src/main/java
-          "$RUNNER_TEMP/gradle-9.3.1/bin/gradle" --no-daemon build
+        working-directory: mod-source
+        run: '"$RUNNER_TEMP/gradle-9.3.1/bin/gradle" --no-daemon build'
       - uses: actions/upload-artifact@v4
         with:
           name: tactical-equipment-forge-1.21.1
-          path: build/libs/*.jar
+          path: mod-source/build/libs/*.jar
           if-no-files-found: error
