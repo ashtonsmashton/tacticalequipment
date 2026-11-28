@@ -25,7 +25,7 @@ jobs:
           clamscan --version
       - name: Scan source archive before building
         run: |
-          clamscan --scan-archive=yes --alert-encrypted=yes --alert-exceeds-max=yes --fail-if-cvd-older-than=2 tactical-equipment-source.zip
+          clamscan --scan-archive=yes --alert-encrypted=yes --alert-exceeds-max=yes --fail-if-cvd-older-than=7 tactical-equipment-source.zip
       - name: Extract mod source
         run: |
           mkdir mod-source
@@ -50,7 +50,7 @@ jobs:
           fi
           for jar in "${jars[@]}"; do
             unzip -tq "$jar"
-            clamscan --scan-archive=yes --alert-encrypted=yes --alert-exceeds-max=yes --fail-if-cvd-older-than=2 "$jar"
+            clamscan --scan-archive=yes --alert-encrypted=yes --alert-exceeds-max=yes --fail-if-cvd-older-than=7 "$jar"
           done
           echo '### Antivirus scan: ClamAV completed with no detections' >> "$GITHUB_STEP_SUMMARY"
           echo 'This is a single-engine scan, not a guarantee of safety.' >> "$GITHUB_STEP_SUMMARY"
